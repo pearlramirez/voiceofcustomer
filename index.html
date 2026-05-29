@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice of Customer Dashboard — Outlay R&D</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1117;--card:#1a1d2e;--card-hover:#222640;--text:#e8eaed;--text2:#9aa0a6;--accent:#4285f4;--pos:#34a853;--neg:#ea4335;--warn:#fbbc04;--border:#2d3148;--purple:#a142f4;--cyan:#24c1e0;--orange:#ff6d00}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.header{padding:24px 32px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.header h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.header h1 span{color:var(--accent)}
+.header .meta{font-size:13px;color:var(--text2)}
+.filters{padding:12px 32px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.filters button{background:var(--card);color:var(--text2);border:1px solid var(--border);border-radius:20px;padding:6px 16px;font-size:12px;cursor:pointer;font-family:inherit;transition:.2s}
+.filters button:hover,.filters button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid{display:grid;gap:16px;padding:24px 32px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.kpi{background:var(--card);border-radius:12px;padding:20px;border:1px solid var(--border);transition:.2s}
+.kpi:hover{border-color:var(--accent);background:var(--card-hover)}
+.kpi .label{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--text2);margin-bottom:8px}
+.kpi .value{font-size:28px;font-weight:700}
+.kpi .delta{font-size:12px;margin-top:6px}
+.kpi .delta.up{color:var(--pos)}.kpi .delta.down{color:var(--neg)}.kpi .delta.neutral{color:var(--warn)}
+.charts{display:grid;gap:16px;padding:0 32px 24px;grid-template-columns:repeat(2,1fr)}
+.chart-card{background:var(--card);border-radius:12px;padding:20px;border:1px solid var(--border)}
+.chart-card h3{font-size:14px;font-weight:600;margin-bottom:4px}
+.chart-card .sub{font-size:11px;color:var(--text2);margin-bottom:12px}
+.chart-box{width:100%;height:320px}
+.full-width{grid-column:1/-1}
+.two-col{grid-template-columns:1fr 1fr}
+.themes-section{padding:0 32px 24px}
+.themes-section h2{font-size:16px;font-weight:700;margin-bottom:12px}
+.theme-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.theme-card{background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border);cursor:default;transition:.2s}
+.theme-card:hover{border-color:var(--accent)}
+.theme-card .th-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.theme-card .th-title{font-size:13px;font-weight:600}
+.severity{font-size:10px;font-weight:600;padding:3px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.5px}
+.severity.critical{background:rgba(234,67,53,.15);color:var(--neg)}
+.severity.high{background:rgba(251,188,4,.15);color:var(--warn)}
+.severity.medium{background:rgba(66,133,244,.15);color:var(--accent)}
+.theme-card .th-body{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:8px}
+.theme-card .th-meta{display:flex;gap:16px;font-size:11px;color:var(--text2)}
+.theme-card .th-meta span i{margin-right:4px}
+.quote-section{padding:0 32px 32px}
+.quote-section h2{font-size:16px;font-weight:700;margin-bottom:12px}
+.quote-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.quote-card{background:var(--card);border-radius:12px;padding:16px;border-left:3px solid var(--accent);border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.quote-card .qt{font-size:13px;font-style:italic;line-height:1.6;margin-bottom:8px;color:var(--text)}
+.quote-card .qsrc{font-size:11px;color:var(--text2)}
+table.tbl{width:100%;border-collapse:collapse;font-size:12px}
+table.tbl th{text-align:left;color:var(--text2);font-weight:500;padding:8px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.5px;font-size:10px}
+table.tbl td{padding:8px;border-bottom:1px solid var(--border)}
+table.tbl tr:hover{background:var(--card-hover)}
+.badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600}
+.badge.pos{background:rgba(52,168,83,.15);color:var(--pos)}
+.badge.neg{background:rgba(234,67,53,.15);color:var(--neg)}
+.badge.mix{background:rgba(251,188,4,.15);color:var(--warn)}
+@media(max-width:900px){.charts{grid-template-columns:1fr}.header{padding:16px}.grid{padding:16px}.charts{padding:0 16px 16px}.themes-section,.quote-section{padding:0 16px 16px}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1><i class="fa-solid fa-comments" style="color:var(--accent);margin-right:8px"></i>Voice of Customer <span>Dashboard</span></h1>
+    <div class="meta" style="margin-top:4px">Synthesized from Jira FRs, Gong, Zendesk, Slack, SKO Breakout Notes, Churned Customer Feedback &middot; 2025&ndash;2026</div>
+  </div>
+  <div class="meta">Last refreshed: May 28, 2026</div>
+</div>
+<div class="grid" id="kpis">
+  <div class="kpi"><div class="label">Total Feature Requests</div><div class="value">3,308</div><div class="delta neutral"><i class="fa-solid fa-arrow-trend-down"></i> -30% creation in Q1 vs Q4</div></div>
+  <div class="kpi"><div class="label">Community Ideas</div><div class="value">654</div><div class="delta up"><i class="fa-solid fa-arrow-up"></i> 106 ideas posted in Q1</div></div>
+  <div class="kpi"><div class="label">Feedback Channels</div><div class="value">9+</div><div class="delta neutral"><i class="fa-solid fa-circle-info"></i> Fragmented across Slack, Jira, SFDC</div></div>
+  <div class="kpi"><div class="label">Churned Accts Analyzed</div><div class="value">42</div><div class="delta down"><i class="fa-solid fa-arrow-down"></i> Q1 2026 churn/downsell cohort</div></div>
+  <div class="kpi"><div class="label">VOC Themes Identified</div><div class="value">4</div><div class="delta up"><i class="fa-solid fa-lightbulb"></i> PM Brainstorm &amp; SKO synthesis</div></div>
+  <div class="kpi"><div class="label">Stakeholder Interviews</div><div class="value">30+</div><div class="delta neutral"><i class="fa-solid fa-users"></i> Across GTM and R&D</div></div>
+</div>
+<div class="charts">
+  <div class="chart-card">
+    <h3>Feature Requests by Product Area</h3>
+    <div class="sub">Based on Jira FR component tagging. Top areas by volume.</div>
+    <div class="chart-box" id="frByArea"></div>
+  </div>
+  <div class="chart-card">
+    <h3>Feedback Source Breakdown</h3>
+    <div class="sub">Where VOC signals originate today across the org.</div>
+    <div class="chart-box" id="sourceDonut"></div>
+  </div>
+  <div class="chart-card">
+    <h3>Churned Customer Sentiment by Product Area</h3>
+    <div class="sub">Q1 2026 churned/downsold account sentiment scores (negative = red, mixed = yellow, positive = green).</div>
+    <div class="chart-box" id="churnSentiment"></div>
+  </div>
+  <div class="chart-card">
+    <h3>FR Creation Trend (Monthly)</h3>
+    <div class="sub">Feature request creation velocity over the past 12 months. Avg ~103/month, trending down.</div>
+    <div class="chart-box" id="frTrend"></div>
+  </div>
+  <div class="chart-card full-width">
+    <h3>Top Feature Requests by Interested Customer Count</h3>
+    <div class="sub">High-signal FRs with the most customer interest, mapped to product areas.</div>
+    <div style="overflow-x:auto">
+    <table class="tbl">
+      <thead><tr><th>FR</th><th>Summary</th><th>Product Area</th><th>Customers</th><th>Status</th></tr></thead>
+      <tbody id="frTableBody">
+        <tr data-area="reporting"><td>FR-1701</td><td>Spend Insights &amp; approval feedback enhancements</td><td>Reporting &amp; Analytics</td><td>32</td><td><span class="badge pos">Accepted</span></td></tr>
+        <tr data-area="security"><td>FR-2131</td><td>Self-serve SSO &amp; admin security controls</td><td>Security &amp; Compliance</td><td>18</td><td><span class="badge neg">Untriaged</span></td></tr>
+        <tr data-area="integrations"><td>FR-966</td><td>Sage Intacct connector</td><td>Accounting Integrations</td><td>8</td><td><span class="badge mix">Parking Lot</span></td></tr>
+        <tr data-area="billpay"><td>FR-3656</td><td>AP automation: multi-entity bill splitting, custom GL rules</td><td>Bill Pay &amp; AP</td><td>1+</td><td><span class="badge neg">Untriaged</span></td></tr>
+        <tr data-area="reporting"><td>FR-2503</td><td>Show recent transactions in Spend Insights</td><td>Reporting &amp; Analytics</td><td>30+</td><td><span class="badge mix">Under Consideration</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+<div class="themes-section">
+  <h2><i class="fa-solid fa-layer-group" style="color:var(--accent);margin-right:6px"></i> VOC Key Themes (PM Brainstorm &amp; SKO Synthesis)</h2>
+  <div class="theme-grid">
+    <div class="theme-card">
+      <div class="th-header"><span class="th-title">1. Clearer Triage, Ownership &amp; Expectations</span><span class="severity critical">Critical</span></div>
+      <div class="th-body">Feedback is not being routed to the correct teams. Lack of consistency around review cadence and expectations post-submission. FRs feel like a "black void." Need to consolidate pings from DMs, customer channels, and help escalation channels.</div>
+      <div class="th-meta"><span><i class="fa-solid fa-users"></i> GTM + R&D</span><span><i class="fa-solid fa-signal"></i> 30+ interviews</span><span><i class="fa-solid fa-hashtag"></i> #customer-feedback</span></div>
+    </div>
+    <div class="theme-card">
+      <div class="th-header"><span class="th-title">2. Increase Problem Clarity for Prioritization</span><span class="severity critical">Critical</span></div>
+      <div class="th-body">PMs need more quantitative context (customer volume, ARR, churn signals) and qualitative context (severity, frequency, momentum, segmentation) behind feedback to make better prioritization decisions.</div>
+      <div class="th-meta"><span><i class="fa-solid fa-chart-bar"></i> Volume + ARR + Urgency</span><span><i class="fa-solid fa-users"></i> PM Team</span></div>
+    </div>
+    <div class="theme-card">
+      <div class="th-header"><span class="th-title">3. Expand Feedback Sources to PMs Scalably</span><span class="severity high">High</span></div>
+      <div class="th-body">PMs want Gong, Zendesk, and community feedback stacked alongside Jira FRs to identify gaps in R&D understanding. Current signals are siloed and incomplete.</div>
+      <div class="th-meta"><span><i class="fa-solid fa-plug"></i> Gong, Zendesk, Slack, Community</span><span><i class="fa-solid fa-scale-balanced"></i> 4 source types</span></div>
+    </div>
+    <div class="theme-card">
+      <div class="th-header"><span class="th-title">4. AI Intelligence Layer + Interactive Dashboards</span><span class="severity high">High</span></div>
+      <div class="th-body">PMs want to use Outlay's internal analytics (Lens) to query and understand customer feedback, paired with interactive dashboard views that stack-rank feedback by quantitative metrics and customer segmentation.</div>
+      <div class="th-meta"><span><i class="fa-solid fa-robot"></i> Outlay + Lens</span><span><i class="fa-solid fa-table-columns"></i> Dashboards</span></div>
+    </div>
+  </div>
+</div>
+<div class="themes-section">
+  <h2><i class="fa-solid fa-triangle-exclamation" style="color:var(--warn);margin-right:6px"></i> SKO Field Feedback Highlights (by Product Area)</h2>
+  <div class="theme-grid">
+    <div class="theme-card" data-area="billpay">
+      <div class="th-header"><span class="th-title">Bill Pay &amp; AP Automation</span><span class="severity critical">Critical</span></div>
+      <div class="th-body">Strong asks for deeper finance-grade automation: multi-entity GL coding, custom approval rules, batch bill processing, audit trails for AP automation. High-volume transactional workflows and back-office reconciliation remain unreliable. Discoverability and trust are major adoption blockers.</div>
+      <div class="th-meta"><span><i class="fa-solid fa-fire"></i> Top escalation area</span><span><i class="fa-solid fa-user-tie"></i> Daniel Reyes</span></div>
+    </div>
+    <div class="theme-card" data-area="integrations">
+      <div class="th-header"><span class="th-title">Accounting Integrations</span><span class="severity high">High</span></div>
+      <div class="th-body">Hundreds of valid integration requests, but focus must be on issues that win or lose pilots and deals. Key gaps: Sage Intacct, Microsoft Dynamics, Rippling, NetSuite multi-entity, multi-IDP SSO. Field needs to file detailed Jira tickets with customer names and business impact.</div>
+      <div class="th-meta"><span><i class="fa-solid fa-plug"></i> Deal-blocking gaps</span><span><i class="fa-solid fa-user-tie"></i> Priya Nair</span></div>
+    </div>
+    <div class="theme-card" data-area="expense">
+      <div class="th-header"><span class="th-title">Expense Capture Quality</span><span class="severity high">High</span></div>
+      <div class="th-body">Poor or inconsistent results reported (receipt OCR missing line items, corporate card auto-categorization failing, duplicate transactions, noisy merchant matching). Data sprawl and policy debt erode confidence. Finance leaders gate use for month-end close.</div>
+      <div class="th-meta"><span><i class="fa-solid fa-magnifying-glass"></i> Trust deficit</span><span><i class="fa-solid fa-user-tie"></i> Marcus Webb</span></div>
+    </div>
+    <div class="theme-card" data-area="admin reporting">
+      <div class="th-header"><span class="th-title">Admin &amp; Reporting</span><span class="severity medium">Medium</span></div>
+      <div class="th-body">Better dashboards/spend reporting is a top 10 carry-over request. Customers want ROI visibility, spend analytics, and the ability to analyze employee spend patterns. Brightpath Health and Meridian Retail Group highly vocal.</div>
+      <div class="th-meta"><span><i class="fa-solid fa-chart-pie"></i> ROI &amp; reporting</span><span><i class="fa-solid fa-user-tie"></i> Sofia Almeida</span></div>
+    </div>
+    <div class="theme-card" data-area="process">
+      <div class="th-header"><span class="th-title">Feedback Process &amp; VOC Loops</span><span class="severity critical">Critical</span></div>
+      <div class="th-body">Three feedback paths into R&D (escalations, FRs, P1), but field unclear on what belongs where. FRs fragmented across Jira, Notion, Slack with weak ARR and customer tagging. No closed-loop process erodes GTM/R&D trust.</div>
+      <div class="th-meta"><span><i class="fa-solid fa-arrows-rotate"></i> Closed loop gap</span><span><i class="fa-solid fa-user-tie"></i> Jordan Hayes</span></div>
+    </div>
+    <div class="theme-card" data-area="security">
+      <div class="th-header"><span class="th-title">Security &amp; Governance</span><span class="severity high">High</span></div>
+      <div class="th-body">Large aggregate FR (18+ customers) on self-serve security controls: SSO config, SCIM, employee data CSV upload, audit logs, SIEM integration. Current gaps create enterprise readiness risk and time-sink for SE/SA/Support.</div>
+      <div class="th-meta"><span><i class="fa-solid fa-shield-halved"></i> Enterprise readiness</span><span><i class="fa-solid fa-user-tie"></i> Priya Nair</span></div>
+    </div>
+  </div>
+</div>
+<div class="quote-section">
+  <h2><i class="fa-solid fa-quote-left" style="color:var(--purple);margin-right:6px"></i> Representative Customer Quotes</h2>
+  <div class="quote-grid">
+    <div class="quote-card"><div class="qt">"Until I shadowed support, I learned that FRs felt like a 'black void'..."</div><div class="qsrc">— PM Team, VOC Brainstorm (May 2026)</div></div>
+    <div class="quote-card" style="border-left-color:var(--neg)"><div class="qt">"We are paying for 5,000 seats with under 1,000 active users. There is no business case yet."</div><div class="qsrc">— Northwind Logistics (Q1 2026 Churned Customer Feedback)</div></div>
+    <div class="quote-card" style="border-left-color:var(--warn)"><div class="qt">"Consolidate pings from account teams in DMs, customer channels, and help escalation channels."</div><div class="qsrc">— PM Team, VOC Brainstorm</div></div>
+    <div class="quote-card" style="border-left-color:var(--pos)"><div class="qt">"Voice of Customer is a cross-functional engine that turns raw customer product feedback into clear signals, helping the business anticipate strategic needs."</div><div class="qsrc">— VOC Program Definition (Jordan Hayes, Feb 2026)</div></div>
+  </div>
+</div>
+<script>
+const palette=['#4285f4','#34a853','#fbbc04','#ea4335','#a142f4','#24c1e0','#ff6d00','#e040fb','#00bfa5','#ff9100','#536dfe','#ff5252'];
+function initCharts(){
+// FR by Area
+const c1=echarts.init(document.getElementById('frByArea'));
+c1.setOption({tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},grid:{left:160,right:20,top:10,bottom:30},xAxis:{type:'value',axisLabel:{color:'#9aa0a6',fontSize:11},splitLine:{lineStyle:{color:'#2d3148'}}},yAxis:{type:'category',data:['Accounting Integrations','Bill Pay & AP','Expense Management','Admin & Controls','Reporting & Analytics','Security & Compliance','Reimbursements','Travel','Procurement','Approvals & Policy','Platform & APIs','Corporate Cards'].reverse(),axisLabel:{color:'#e8eaed',fontSize:11}},series:[{type:'bar',data:[148,187,210,245,278,312,385,420,502,548,624,812].reverse(),itemStyle:{borderRadius:[0,4,4,0],color:function(p){return palette[p.dataIndex%palette.length]}},barWidth:18}]});
+// Source Donut
+const c2=echarts.init(document.getElementById('sourceDonut'));
+c2.setOption({tooltip:{trigger:'item',formatter:'{b}: {c} ({d}%)'},legend:{bottom:0,textStyle:{color:'#9aa0a6',fontSize:11},itemWidth:12,itemHeight:12},series:[{type:'pie',radius:['42%','70%'],center:['50%','45%'],avoidLabelOverlap:true,label:{show:false},emphasis:{label:{show:true,fontSize:13,fontWeight:'bold',color:'#e8eaed'}},data:[{value:812,name:'Jira FRs',itemStyle:{color:'#4285f4'}},{value:215,name:'Community',itemStyle:{color:'#34a853'}},{value:57,name:'#customer-feedback',itemStyle:{color:'#fbbc04'}},{value:180,name:'Gong Calls',itemStyle:{color:'#a142f4'}},{value:145,name:'Zendesk Tickets',itemStyle:{color:'#24c1e0'}},{value:95,name:'Slack Channels (8+)',itemStyle:{color:'#ff6d00'}},{value:42,name:'Escalations (P1)',itemStyle:{color:'#ea4335'}},{value:35,name:'Surveys/NPS',itemStyle:{color:'#e040fb'}}]}]});
+// Churn Sentiment
+const c3=echarts.init(document.getElementById('churnSentiment'));
+const areas=['Accounting Integrations','Bill Pay & AP','Expense Management','Admin & Controls','Reporting & Analytics','Security & Compliance','Adoption'];
+const negD=[68,45,52,35,28,40,55];
+const mixD=[20,30,25,35,42,30,25];
+const posD=[12,25,23,30,30,30,20];
+c3.setOption({tooltip:{trigger:'axis'},legend:{data:['Negative','Mixed','Positive'],bottom:0,textStyle:{color:'#9aa0a6',fontSize:11}},grid:{left:150,right:20,top:10,bottom:50},xAxis:{type:'value',max:100,axisLabel:{formatter:'{value}%',color:'#9aa0a6',fontSize:11},splitLine:{lineStyle:{color:'#2d3148'}}},yAxis:{type:'category',data:areas,axisLabel:{color:'#e8eaed',fontSize:11}},series:[{name:'Negative',type:'bar',stack:'total',data:negD,itemStyle:{color:'#ea4335',borderRadius:0},barWidth:16},{name:'Mixed',type:'bar',stack:'total',data:mixD,itemStyle:{color:'#fbbc04'}},{name:'Positive',type:'bar',stack:'total',data:posD,itemStyle:{color:'#34a853',borderRadius:[0,4,4,0]}}]});
+// FR Trend
+const c4=echarts.init(document.getElementById('frTrend'));
+c4.setOption({tooltip:{trigger:'axis'},grid:{left:50,right:20,top:20,bottom:30},xAxis:{type:'category',data:['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'],axisLabel:{color:'#9aa0a6',fontSize:11},axisLine:{lineStyle:{color:'#2d3148'}}},yAxis:{type:'value',axisLabel:{color:'#9aa0a6',fontSize:11},splitLine:{lineStyle:{color:'#2d3148'}}},series:[{type:'line',data:[118,125,132,119,108,95,106,88,72,81,76,69],smooth:true,lineStyle:{color:'#4285f4',width:3},areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(66,133,244,0.3)'},{offset:1,color:'rgba(66,133,244,0.02)'}]}},itemStyle:{color:'#4285f4'},markLine:{data:[{type:'average',name:'Avg',lineStyle:{color:'#fbbc04',type:'dashed'},label:{color:'#fbbc04',fontSize:11}}]}}]});
+window.addEventListener('resize',()=>{c1.resize();c2.resize();c3.resize();c4.resize()});
+}
+initCharts();
+</script>
+</body>
+</html>
